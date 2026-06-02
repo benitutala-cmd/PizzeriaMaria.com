@@ -1,41 +1,3 @@
-pizzeria-marinara/
-│
-├── public/
-│   ├── images/
-│   │   ├── hero.jpg
-│   │   ├── margherita.jpg
-│   │   ├── vesuvio.jpg
-│   │   ├── capricciosa.jpg
-│   │   ├── kebabpizza.jpg
-│   │   └── restaurant.jpg
-│   │
-│   └── favicon.ico
-│
-├── src/
-│   │
-│   ├── app/
-│   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   ├── globals.css
-│   │   └── sitemap.ts
-│   │
-│   ├── components/
-│   │   ├── Navbar.tsx
-│   │   ├── Hero.tsx
-│   │   ├── Menu.tsx
-│   │   ├── Gallery.tsx
-│   │   ├── Contact.tsx
-│   │   ├── GoogleMap.tsx
-│   │   └── Footer.tsx
-│   │
-│   └── data/
-│       └── menu.ts
-│
-├── package.json
-├── tailwind.config.ts
-├── tsconfig.json
-├── next.config.js
-└── README.md
 {
   "name": "pizzeria-marinara",
   "version": "1.0.0",
@@ -43,20 +5,111 @@ pizzeria-marinara/
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
-    "next": "15.0.0",
-    "react": "^18",
-    "react-dom": "^18",
-    "tailwindcss": "^3.4.0"
+    "framer-motion": "^11.0.3",
+    "next": "^15.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.7",
+    "typescript": "^5.5.4"
   }
 }
-import "./globals.css";
+import type { Config } from "tailwindcss";
 
-export const metadata = {
+const config: Config = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}"
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: "#d62828",
+        secondary: "#f4b400",
+        dark: "#111111",
+        card: "#1a1a1a"
+      }
+    }
+  },
+  plugins: []
+};
+
+export default config;
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {}
+  }
+};
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**"
+      }
+    ]
+  }
+};
+
+module.exports = nextConfig;
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
+import "./globals.css";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
   title: "Pizzeria Marinara",
-  description: "Pizza, kebab och sallader i Norrköping"
+  description:
+    "Pizza, kebab, gyros, sallader och lunch i Norrköping.",
+  keywords: [
+    "pizza",
+    "kebab",
+    "gyros",
+    "norrköping",
+    "pizzeria marinara"
+  ]
 };
 
 export default function RootLayout({
@@ -70,177 +123,741 @@ export default function RootLayout({
     </html>
   );
 }
-import Hero from "../components/Hero";
-import Menu from "../components/Menu";
-import Gallery from "../components/Gallery";
-import GoogleMap from "../components/GoogleMap";
-import Contact from "../components/Contact";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #111111;
+  color: white;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.section {
+  @apply max-w-7xl mx-auto px-6 py-24;
+}
+
+.btn-primary {
+  @apply bg-red-600 hover:bg-red-700 transition px-6 py-3 rounded-xl font-bold;
+}
+
+.btn-secondary {
+  @apply bg-yellow-500 hover:bg-yellow-600 transition px-6 py-3 rounded-xl font-bold text-black;
+}
+
+.card {
+  @apply bg-[#1a1a1a] rounded-2xl overflow-hidden shadow-lg;
+}
+"use client";
+
+import { useState } from "react";
+import { FaBars, FaTimes } from "react-icons/fa";
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <nav className="fixed top-0 left-0 w-full z-50 bg-black/80 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+
+        <h1 className="text-2xl font-bold text-yellow-400">
+          MARINARA
+        </h1>
+
+        <div className="hidden md:flex gap-8">
+          <a href="#menu">Meny</a>
+          <a href="#popular">Favoriter</a>
+          <a href="#gallery">Galleri</a>
+          <a href="#contact">Kontakt</a>
+        </div>
+
+        <button
+          onClick={() => setOpen(!open)}
+          className="md:hidden text-2xl"
+        >
+          {open ? <FaTimes /> : <FaBars />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="bg-[#111] md:hidden flex flex-col p-6 gap-5">
+          <a href="#menu">Meny</a>
+          <a href="#popular">Favoriter</a>
+          <a href="#gallery">Galleri</a>
+          <a href="#contact">Kontakt</a>
+        </div>
+      )}
+    </nav>
+  );
+}
+            "use client";
+
+import { motion } from "framer-motion";
+
+export default function Hero() {
+  return (
+    <section
+      className="
+      h-screen
+      relative
+      flex
+      items-center
+      justify-center
+      text-center"
+    >
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "url('/images/hero.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center"
+        }}
+      />
+
+      <div className="absolute inset-0 bg-black/60" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 60 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1 }}
+        className="relative z-10 px-6"
+      >
+        <p className="text-yellow-400 uppercase tracking-[5px] mb-4">
+          Pizzeria Marinara
+        </p>
+
+        <h1 className="text-5xl md:text-7xl font-bold mb-6">
+          Pizza • Kebab • Gyros
+        </h1>
+
+        <p className="max-w-2xl mx-auto text-xl text-gray-300 mb-8">
+          Norrköpings favoriter sedan många år.
+          Färska råvaror, nygräddade pizzor och
+          generösa portioner.
+        </p>
+
+        <div className="flex flex-col md:flex-row gap-4 justify-center">
+
+          <a
+            href="#menu"
+            className="btn-primary"
+          >
+            Se Menyn
+          </a>
+
+          <a
+            href="tel:011312764"
+            className="btn-secondary"
+          >
+            Ring 011-31 27 64
+          </a>
+
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+export default function LunchBanner() {
+  return (
+    <section className="bg-yellow-500 text-black py-10">
+
+      <div className="max-w-7xl mx-auto px-6 text-center">
+
+        <h2 className="text-4xl font-bold mb-4">
+          Luncherbjudande
+        </h2>
+
+        <p className="text-2xl mb-3">
+          Endast 90 kr
+        </p>
+
+        <p>
+          Måndag–Fredag 11:00–14:00
+        </p>
+
+        <p className="mt-2">
+          Sallad och dryck ingår
+        </p>
+
+      </div>
+
+    </section>
+  );
+}
+        import { FaPhone } from "react-icons/fa";
+
+export default function FloatingCallButton() {
+  return (
+    <a
+      href="tel:011312764"
+      className="
+      fixed
+      bottom-6
+      right-6
+      bg-red-600
+      w-16
+      h-16
+      rounded-full
+      flex
+      items-center
+      justify-center
+      shadow-xl
+      z-50"
+    >
+      <FaPhone size={24} />
+    </a>
+  );
+}
+        import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import LunchBanner from "@/components/LunchBanner";
+import FloatingCallButton from "@/components/FloatingCallButton";
 
 export default function Home() {
   return (
     <>
+      <Navbar />
+
       <Hero />
-      <Menu />
-      <Gallery />
-      <GoogleMap />
-      <Contact />
+
+      <LunchBanner />
+
+      <FloatingCallButton />
     </>
   );
 }
-export default function Hero() {
-  return (
-    <section className="hero">
-      <h1>Pizzeria Marinara</h1>
-
-      <p>
-        Norrköpings bästa pizzor,
-        kebab och sallader.
-      </p>
-
-      <a href="tel:+4611312764">
-        Ring och Beställ
-      </a>
-    </section>
-  );
-}
-export const menu = [
-{
- category: "Pizzor",
- items: [
+export const menuItems = [
   {
-   name: "Margherita",
-   price: "113 kr",
-   image: "/images/margherita.jpg"
+    id: 1,
+    category: "pizza",
+    name: "Margherita",
+    ingredients: "Tomatsås, ost",
+    price: 113,
+    image: "/images/margherita.jpg"
   },
+
   {
-   name: "Vesuvio",
-   price: "113 kr",
-   image: "/images/vesuvio.jpg"
+    id: 2,
+    category: "pizza",
+    name: "Vesuvio",
+    ingredients: "Skinka",
+    price: 113,
+    image: "/images/vesuvio.jpg"
   },
+
   {
-   name: "Capricciosa",
-   price: "113 kr",
-   image: "/images/capricciosa.jpg"
-  }
- ]
-},
-{
- category: "Specialpizzor",
- items: [
+    id: 3,
+    category: "pizza",
+    name: "Capricciosa",
+    ingredients: "Skinka, champinjoner",
+    price: 120,
+    image: "/images/capricciosa.jpg"
+  },
+
   {
-   name: "Kebabpizza",
-   price: "132 kr",
-   image: "/images/kebabpizza.jpg"
+    id: 4,
+    category: "special",
+    name: "Kebabpizza",
+    ingredients: "Kebabkött, lök, feferoni, kebabsås",
+    price: 135,
+    image: "/images/kebabpizza.jpg"
+  },
+
+  {
+    id: 5,
+    category: "special",
+    name: "Marinara Special",
+    ingredients: "Oxfilé, bacon, bearnaise",
+    price: 145,
+    image: "/images/marinara-special.jpg"
+  },
+
+  {
+    id: 6,
+    category: "kebab",
+    name: "Kebabtallrik",
+    ingredients: "Pommes, kebab, sallad, sås",
+    price: 120,
+    image: "/images/kebabtallrik.jpg"
+  },
+
+  {
+    id: 7,
+    category: "kebab",
+    name: "Kebabrulle",
+    ingredients: "Kebab, sallad, tomat, gurka",
+    price: 115,
+    image: "/images/kebabrulle.jpg"
+  },
+
+  {
+    id: 8,
+    category: "sallad",
+    name: "Kycklingsallad",
+    ingredients: "Kyckling, sallad, tomat",
+    price: 110,
+    image: "/images/kycklingsallad.jpg"
+  },
+
+  {
+    id: 9,
+    category: "dryck",
+    name: "Coca-Cola 33cl",
+    ingredients: "",
+    price: 20,
+    image: "/images/cocacola.jpg"
   }
- ]
-}
 ];
-import { menu } from "../data/menu";
+        type Props = {
+  item: {
+    name: string;
+    ingredients: string;
+    price: number;
+    image: string;
+  };
+};
 
-export default function Menu() {
+export default function MenuCard({ item }: Props) {
   return (
-    <section>
-      <h2>Meny</h2>
+    <div className="card">
 
-      {menu.map((category) => (
-        <div key={category.category}>
-          <h3>{category.category}</h3>
-
-          {category.items.map((item) => (
-            <div key={item.name}>
-              <img
-                src={item.image}
-                alt={item.name}
-              />
-
-              <h4>{item.name}</h4>
-
-              <p>{item.price}</p>
-            </div>
-          ))}
-        </div>
-      ))}
-    </section>
-  );
-}
-export default function GoogleMap() {
-  return (
-    <section>
-      <h2>Hitta till oss</h2>
-
-      <iframe
-        src="https://www.google.com/maps?q=Finspångsvägen+129+Norrköping&output=embed"
-        width="100%"
-        height="500"
-        loading="lazy"
+      <img
+        src={item.image}
+        alt={item.name}
+        className="
+        w-full
+        h-56
+        object-cover"
       />
+
+      <div className="p-5">
+
+        <h3 className="text-xl font-bold">
+          {item.name}
+        </h3>
+
+        <p className="text-gray-400 mt-2">
+          {item.ingredients}
+        </p>
+
+        <p className="text-yellow-400 font-bold mt-4">
+          {item.price} kr
+        </p>
+
+      </div>
+
+    </div>
+  );
+}
+        "use client";
+
+import { useState } from "react";
+import MenuCard from "./MenuCard";
+import { menuItems } from "@/data/menu";
+
+export default function MenuSection() {
+
+  const [category, setCategory] =
+    useState("all");
+
+  const [search, setSearch] =
+    useState("");
+
+  const filteredItems = menuItems.filter(
+    (item) => {
+
+      const matchCategory =
+        category === "all"
+          ? true
+          : item.category === category;
+
+      const matchSearch =
+        item.name
+          .toLowerCase()
+          .includes(search.toLowerCase());
+
+      return (
+        matchCategory &&
+        matchSearch
+      );
+    }
+  );
+
+  return (
+    <section
+      id="menu"
+      className="section"
+    >
+
+      <h2 className="text-5xl font-bold text-center mb-12">
+        Meny
+      </h2>
+
+      <input
+        type="text"
+        placeholder="Sök maträtt..."
+        value={search}
+        onChange={(e) =>
+          setSearch(e.target.value)
+        }
+        className="
+        w-full
+        p-4
+        rounded-xl
+        text-black
+        mb-8"
+      />
+
+      <div
+        className="
+        flex
+        flex-wrap
+        gap-4
+        justify-center
+        mb-10"
+      >
+
+        <button
+          className="btn-primary"
+          onClick={() =>
+            setCategory("all")
+          }
+        >
+          Alla
+        </button>
+
+        <button
+          className="btn-primary"
+          onClick={() =>
+            setCategory("pizza")
+          }
+        >
+          Pizzor
+        </button>
+
+        <button
+          className="btn-primary"
+          onClick={() =>
+            setCategory("special")
+          }
+        >
+          Special
+        </button>
+
+        <button
+          className="btn-primary"
+          onClick={() =>
+            setCategory("kebab")
+          }
+        >
+          Kebab
+        </button>
+
+        <button
+          className="btn-primary"
+          onClick={() =>
+            setCategory("sallad")
+          }
+        >
+          Sallader
+        </button>
+
+        <button
+          className="btn-primary"
+          onClick={() =>
+            setCategory("dryck")
+          }
+        >
+          Dryck
+        </button>
+
+      </div>
+
+      <div
+        className="
+        grid
+        md:grid-cols-2
+        lg:grid-cols-3
+        gap-8"
+      >
+
+        {filteredItems.map((item) => (
+          <MenuCard
+            key={item.id}
+            item={item}
+          />
+        ))}
+
+      </div>
+
     </section>
   );
 }
+        import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import LunchBanner from "@/components/LunchBanner";
+import FloatingCallButton from "@/components/FloatingCallButton";
+import MenuSection from "@/components/MenuSection";
+
+export default function Home() {
+  return (
+    <>
+      <Navbar />
+
+      <Hero />
+
+      <LunchBanner />
+
+      <MenuSection />
+
+      <FloatingCallButton />
+    </>
+  );
+}
+        public/images/
+
+margherita.jpg
+vesuvio.jpg
+capricciosa.jpg
+kebabpizza.jpg
+marinara-special.jpg
+kebabtallrik.jpg
+kebabrulle.jpg
+kycklingsallad.jpg
+cocacola.jpg
+        export default function Gallery() {
+  const images = [
+    "/images/gallery1.jpg",
+    "/images/gallery2.jpg",
+    "/images/gallery3.jpg",
+    "/images/gallery4.jpg",
+    "/images/gallery5.jpg",
+    "/images/gallery6.jpg"
+  ];
+
+  return (
+    <section
+      id="gallery"
+      className="section"
+    >
+      <h2 className="text-5xl font-bold text-center mb-12">
+        Galleri
+      </h2>
+
+      <div className="grid md:grid-cols-3 gap-6">
+
+        {images.map((image) => (
+          <img
+            key={image}
+            src={image}
+            alt="Pizzeria Marinara"
+            className="
+            w-full
+            h-
+            export default function Map() {
+  return (
+    <section className="section">
+
+      <h2 className="text-5xl font-bold text-center mb-12">
+        Hitta till oss
+      </h2>
+
+      <div className="rounded-2xl overflow-hidden">
+
+        <iframe
+          src="https://www.google.com/maps?q=Finspångsvägen+129+Norrköping&output=embed"
+          width="100%"
+          height="500"
+          loading="lazy"
+          allowFullScreen
+        />
+
+      </div>
+
+    </section>
+  );
+}
+        import {
+  FaPhone,
+  FaMapMarkerAlt,
+  FaClock
+} from "react-icons/fa";
+
 export default function Contact() {
   return (
-    <section>
-      <h2>Kontakt</h2>
+    <section
+      id="contact"
+      className="section"
+    >
+      <h2 className="text-5xl font-bold text-center mb-12">
+        Kontakt
+      </h2>
 
-      <p>
+      <div className="grid md:grid-cols-3 gap-8">
+
+        <div className="card p-8 text-center">
+          <FaPhone
+            size={40}
+            className="mx-auto mb-4"
+          />
+
+          <h3 className="text-xl font-bold">
+            Telefon
+          </h3>
+
+          <p className="mt-3">
+            011-31 27 64
+          </p>
+        </div>
+
+        <div className="card p-8 text-center">
+          <FaMapMarkerAlt
+            size={40}
+            className="mx-auto mb-4"
+          />
+
+          <h3 className="text-xl font-bold">
+            Adress
+          </h3>
+
+          <p className="mt-3">
+            Finspångsvägen 129
+          </p>
+
+          <p>
+            602 10 Norrköping
+          </p>
+        </div>
+
+        <div className="card p-8 text-center">
+          <FaClock
+            size={40}
+            className="mx-auto mb-4"
+          />
+
+          <h3 className="text-xl font-bold">
+            Öppettider
+          </h3>
+
+          <p className="mt-3">
+            Mån-Fre 10-20
+          </p>
+
+          <p>
+            Lör-Sön 11-20
+          </p>
+        </div>
+
+      </div>
+    </section>
+  );
+}
+export default function Footer() {
+  return (
+    <footer
+      className="
+      bg-black
+      py-10
+      text-center"
+    >
+
+      <h3 className="text-2xl font-bold text-yellow-400">
+        Pizzeria Marinara
+      </h3>
+
+      <p className="mt-4 text-gray-400">
         Finspångsvägen 129
       </p>
 
-      <p>
-        602 10 Norrköping
+      <p className="text-gray-400">
+        Norrköping
       </p>
 
-      <p>
+      <p className="text-gray-400">
         011-31 27 64
       </p>
-    </section>
+
+      <div className="mt-6">
+        © {new Date().getFullYear()}
+        Pizzeria Marinara
+      </div>
+
+    </footer>
   );
 }
-*{
- margin:0;
- padding:0;
- box-sizing:border-box;
-}
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import LunchBanner from "@/components/LunchBanner";
+import MenuSection from "@/components/MenuSection";
+import Gallery from "@/components/Gallery";
+import Map from "@/components/Map";
+import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
+import FloatingCallButton from "@/components/FloatingCallButton";
 
-body{
- background:#111;
- color:white;
- font-family:Arial,sans-serif;
-}
+export default function Home() {
+  return (
+    <>
+      <Navbar />
 
-.hero{
- height:100vh;
- display:flex;
- flex-direction:column;
- justify-content:center;
- align-items:center;
- text-align:center;
- background:url('/images/hero.jpg');
- background-size:cover;
- background-position:center;
-}
+      <Hero />
 
-section{
- padding:80px 20px;
-}
+      <LunchBanner />
 
-img{
- width:100%;
- border-radius:12px;
-}
+      <MenuSection />
 
-h1{
- font-size:4rem;
-}
+      <Gallery />
 
-h2{
- margin-bottom:30px;
-}
+      <Map />
 
-a{
- background:#e63946;
- color:white;
- padding:15px 25px;
- border-radius:10px;
- text-decoration:none;
+      <Contact />
+
+      <Footer />
+
+      <FloatingCallButton />
+    </>
+  );
+}export default function sitemap() {
+  return [
+    {
+      url: "https://pizzeriamarinara.se",
+      lastModified: new Date()
+    }
+  ];
 }
+        public/images/
+
+hero.jpg
+
+gallery1.jpg
+gallery2.jpg
+gallery3.jpg
+gallery4.jpg
+gallery5.jpg
+gallery6.jpg
+
+margherita.jpg
+vesuvio.jpg
+capricciosa.jpg
+kebabpizza.jpg
+marinara-special.jpg
+kebabtallrik.jpg
+kebabrulle.jpg
+kycklingsallad.jpg
+cocacola.jpg
+git init
+
+git add .
+
+git commit -m "Pizzeria Marinara Website"
+
+git branch -M main
+
+git remote add origin https://github.com/DITTNAMN/pizzeria-marinara.git
+
+git push -u origin main
