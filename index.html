@@ -1,0 +1,246 @@
+pizzeria-marinara/
+│
+├── public/
+│   ├── images/
+│   │   ├── hero.jpg
+│   │   ├── margherita.jpg
+│   │   ├── vesuvio.jpg
+│   │   ├── capricciosa.jpg
+│   │   ├── kebabpizza.jpg
+│   │   └── restaurant.jpg
+│   │
+│   └── favicon.ico
+│
+├── src/
+│   │
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── globals.css
+│   │   └── sitemap.ts
+│   │
+│   ├── components/
+│   │   ├── Navbar.tsx
+│   │   ├── Hero.tsx
+│   │   ├── Menu.tsx
+│   │   ├── Gallery.tsx
+│   │   ├── Contact.tsx
+│   │   ├── GoogleMap.tsx
+│   │   └── Footer.tsx
+│   │
+│   └── data/
+│       └── menu.ts
+│
+├── package.json
+├── tailwind.config.ts
+├── tsconfig.json
+├── next.config.js
+└── README.md
+{
+  "name": "pizzeria-marinara",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "15.0.0",
+    "react": "^18",
+    "react-dom": "^18",
+    "tailwindcss": "^3.4.0"
+  }
+}
+import "./globals.css";
+
+export const metadata = {
+  title: "Pizzeria Marinara",
+  description: "Pizza, kebab och sallader i Norrköping"
+};
+
+export default function RootLayout({
+  children
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="sv">
+      <body>{children}</body>
+    </html>
+  );
+}
+import Hero from "../components/Hero";
+import Menu from "../components/Menu";
+import Gallery from "../components/Gallery";
+import GoogleMap from "../components/GoogleMap";
+import Contact from "../components/Contact";
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <Menu />
+      <Gallery />
+      <GoogleMap />
+      <Contact />
+    </>
+  );
+}
+export default function Hero() {
+  return (
+    <section className="hero">
+      <h1>Pizzeria Marinara</h1>
+
+      <p>
+        Norrköpings bästa pizzor,
+        kebab och sallader.
+      </p>
+
+      <a href="tel:+4611312764">
+        Ring och Beställ
+      </a>
+    </section>
+  );
+}
+export const menu = [
+{
+ category: "Pizzor",
+ items: [
+  {
+   name: "Margherita",
+   price: "113 kr",
+   image: "/images/margherita.jpg"
+  },
+  {
+   name: "Vesuvio",
+   price: "113 kr",
+   image: "/images/vesuvio.jpg"
+  },
+  {
+   name: "Capricciosa",
+   price: "113 kr",
+   image: "/images/capricciosa.jpg"
+  }
+ ]
+},
+{
+ category: "Specialpizzor",
+ items: [
+  {
+   name: "Kebabpizza",
+   price: "132 kr",
+   image: "/images/kebabpizza.jpg"
+  }
+ ]
+}
+];
+import { menu } from "../data/menu";
+
+export default function Menu() {
+  return (
+    <section>
+      <h2>Meny</h2>
+
+      {menu.map((category) => (
+        <div key={category.category}>
+          <h3>{category.category}</h3>
+
+          {category.items.map((item) => (
+            <div key={item.name}>
+              <img
+                src={item.image}
+                alt={item.name}
+              />
+
+              <h4>{item.name}</h4>
+
+              <p>{item.price}</p>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+export default function GoogleMap() {
+  return (
+    <section>
+      <h2>Hitta till oss</h2>
+
+      <iframe
+        src="https://www.google.com/maps?q=Finspångsvägen+129+Norrköping&output=embed"
+        width="100%"
+        height="500"
+        loading="lazy"
+      />
+    </section>
+  );
+}
+export default function Contact() {
+  return (
+    <section>
+      <h2>Kontakt</h2>
+
+      <p>
+        Finspångsvägen 129
+      </p>
+
+      <p>
+        602 10 Norrköping
+      </p>
+
+      <p>
+        011-31 27 64
+      </p>
+    </section>
+  );
+}
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+
+body{
+ background:#111;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+.hero{
+ height:100vh;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ background:url('/images/hero.jpg');
+ background-size:cover;
+ background-position:center;
+}
+
+section{
+ padding:80px 20px;
+}
+
+img{
+ width:100%;
+ border-radius:12px;
+}
+
+h1{
+ font-size:4rem;
+}
+
+h2{
+ margin-bottom:30px;
+}
+
+a{
+ background:#e63946;
+ color:white;
+ padding:15px 25px;
+ border-radius:10px;
+ text-decoration:none;
+}
